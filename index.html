@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta id="page-description" name="description" content="A branded webinar experience by Halchemy Labs. Watch, participate, and keep your ideas in one place.">
+  <meta name="color-scheme" content="light dark">
+  <title>Halchemy Events</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to event</a>
+  <header class="site-header">
+    <a id="brand" class="brand" aria-label="Company website"><span class="brand-mark" aria-hidden="true">h<span>·</span></span><span><strong id="company-name"></strong><small id="product-name"></small></span></a>
+    <div class="header-actions"><span class="header-caption">A better space for ideas.</span><button id="theme-toggle" class="icon-button" aria-label="Switch to dark mode" title="Change color theme">◐</button></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="event-heading"><div><div class="eyebrow"><span id="event-status" class="status" role="status"></span><span id="event-meta"></span></div><h1 id="event-title"></h1><p id="event-subtitle"></p></div><div class="event-date"><strong id="date-label"></strong><span id="time-label"></span></div></div>
+    <div id="demo-controls" class="demo-controls" hidden><label for="demo-state">Developer preview</label><select id="demo-state"><option value="auto">Configured schedule</option><option value="upcoming">Upcoming</option><option value="starting-soon">Starting soon</option><option value="live">Live</option><option value="ended">Event ended</option><option value="on-demand">On-demand</option></select><span>Preview only · Does not change configuration</span></div>
+    <div class="event-layout">
+      <div class="main-column">
+        <section id="stage" class="stage" aria-label="Event presentation"></section>
+        <section id="notes-panel" class="notes-panel" aria-labelledby="notes-title">
+          <div class="panel-heading"><div><h2 id="notes-title">Your personal notes</h2><span class="local-label">PRIVATE TO THIS DEVICE</span></div><span id="notes-status" role="status">Ready to write</span></div>
+          <label class="sr-only" for="notes">Personal webinar notes</label><textarea id="notes" placeholder="An idea worth keeping? Write it here…" spellcheck="true"></textarea>
+          <div class="notes-footer"><span id="notes-privacy">Saved in this browser on your device. Never sent anywhere.</span><div><button id="notes-copy" class="text-button">Copy</button><button id="notes-download" class="text-button">Download .txt</button><button id="notes-clear" class="text-button">Clear</button></div></div>
+        </section>
+        <section id="session-summary" class="session-summary" hidden></section>
+      </div>
+      <aside class="sidebar" aria-label="Event information"><div id="tabs" class="tabs" role="tablist" aria-label="Event information"></div><div id="tab-content" class="tab-content" role="tabpanel" tabindex="0"></div><div class="sidebar-footer"><span class="small-mark" aria-hidden="true">h·</span><span id="sidebar-footer-text">Thoughtfully connected.</span></div></aside>
+    </div>
+    <div class="action-bar"><div><span class="resource-icon" aria-hidden="true">↓</span><div><strong>Keep the conversation going.</strong><span id="action-caption">Take the ideas with you.</span></div></div><div id="bottom-actions" class="bottom-actions"></div></div>
+  </main>
+  <footer class="site-footer"><span id="footer-brand"></span><span id="support"></span><span>Built for connection. Designed to last.</span></footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="clear-dialog"><h2>Clear your notes?</h2><p>This removes the saved notes for this event from this browser.</p><form method="dialog"><button value="cancel" class="button secondary">Keep notes</button><button value="clear" class="button">Clear notes</button></form></dialog>
+  <noscript><p class="noscript">Please enable JavaScript to view the event, calendar, resources, and personal notes.</p></noscript>
+</body>
+</html>
