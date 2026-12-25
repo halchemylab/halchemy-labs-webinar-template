@@ -60,7 +60,7 @@
     if (['live','on-demand'].includes(currentState) && renderVideo()) return;
     let heading, description, body = '', tag = '';
     if (currentState === 'upcoming') {
-      heading = 'Good ideas deserve a better stage.'; description = c.event.subtitle;
+      heading = 'Join ' + c.speaker.name; description = c.speaker.title;
       body = `<div id="countdown" class="countdown" aria-label="Time until the webinar"><div><strong id="cd-days">00</strong><small>Days</small></div><div><strong id="cd-hours">00</strong><small>Hours</small></div><div><strong id="cd-minutes">00</strong><small>Minutes</small></div><div><strong id="cd-seconds">00</strong><small>Seconds</small></div></div><div class="stage-actions">${action('Register · '+c.event.price, c.integrations.registrationUrl)}</div>${!safeUrl(c.integrations.registrationUrl) ? '<p class="availability">Registration link will be added here.</p>' : ''}${calendarHtml()}`;
     } else if (currentState === 'starting-soon') {
       heading = 'You’re in the right place.'; description = 'The webinar will begin shortly. Settle in, explore the agenda, and get ready to join the conversation.';
@@ -138,6 +138,23 @@
   $('event-title').textContent=c.event.title;$('event-subtitle').textContent=c.event.subtitle;
   $('event-meta').textContent=`${duration??'—'} MIN · ${c.event.language.toUpperCase()} · ${c.event.price.toUpperCase()}`;
   if(validSchedule){try{$('date-label').textContent=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:c.status.timeZone}).format(start);$('time-label').textContent=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short',timeZone:c.status.timeZone}).format(start)+(c.event.tentative?' · Tentative':'');}catch{$('date-label').textContent='Date to be confirmed';$('time-label').textContent='Check the configured timezone';}}else{$('date-label').textContent='Date to be confirmed';}
+  if (validSchedule && Intl.DateTimeFormat().resolvedOptions().timeZone !== c.status.timeZone) {
+    $('local-time').textContent = 'Your time · ' + new Intl.DateTimeFormat(undefined, {
+      month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'
+    }).format(start);
+  }
+  $('share').addEventListener('click', async () => {
+    const url = location.href;
+    try {
+      if (navigator.share) await navigator.share({title:c.event.title, url});
+      else {
+        await navigator.clipboard.writeText(url);
+        showToast('Event link copied');
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') window.prompt('Copy the event link', url);
+    }
+  });
   $('footer-brand').textContent=`© ${new Date().getFullYear()} ${c.company.name} · ${c.company.product}`;
   if(c.company.support){$('support').textContent='Need help? '+c.company.support;}
   $('sidebar-footer-text').textContent=`Powered by ${c.company.product}`;

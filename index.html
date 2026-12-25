@@ -8,6 +8,7 @@
   <title>Halchemy Events</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="experience.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -15,10 +16,10 @@
   <a class="skip-link" href="#main">Skip to event</a>
   <header class="site-header">
     <a id="brand" class="brand" aria-label="Company website"><span class="brand-mark" aria-hidden="true">h<span>·</span></span><span><strong id="company-name"></strong><small id="product-name"></small></span></a>
-    <div class="header-actions"><span class="header-caption">A better space for ideas.</span><button id="theme-toggle" class="icon-button" aria-label="Switch to dark mode" title="Change color theme">◐</button></div>
+    <div class="header-actions"><button class="tool" id="share">Share event</button><button id="theme-toggle" class="icon-button" aria-label="Switch to dark mode" title="Change color theme">◐</button></div>
   </header>
   <main id="main" tabindex="-1">
-    <div class="event-heading"><div><div class="eyebrow"><span id="event-status" class="status" role="status"></span><span id="event-meta"></span></div><h1 id="event-title"></h1><p id="event-subtitle"></p></div><div class="event-date"><strong id="date-label"></strong><span id="time-label"></span></div></div>
+    <div class="event-heading"><div><div class="eyebrow"><span id="event-status" class="status" role="status"></span><span id="event-meta"></span></div><h1 id="event-title"></h1><p id="event-subtitle"></p></div><div class="event-date"><strong id="date-label"></strong><span id="time-label"></span><span id="local-time"></span></div></div>
     <div id="demo-controls" class="demo-controls" hidden><label for="demo-state">Developer preview</label><select id="demo-state"><option value="auto">Configured schedule</option><option value="upcoming">Upcoming</option><option value="starting-soon">Starting soon</option><option value="live">Live</option><option value="ended">Event ended</option><option value="on-demand">On-demand</option></select><span>Preview only · Does not change configuration</span></div>
     <div class="event-layout">
       <div class="main-column">
