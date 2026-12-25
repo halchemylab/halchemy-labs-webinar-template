@@ -29,3 +29,11 @@ Additional checks: JavaScript syntax, whitespace errors, and existence of the sh
 - Real YouTube playback, Slido/Vevox QR destination, Google Forms access, approved photos, PDFs and booking service after the host supplies them.
 
 The template contains intentional disabled placeholders for the external services and missing media. These are not live integrations. Sample video IDs in the tests are test strings only and do not appear in the delivered event configuration.
+
+## Attendee workspace on the hosted project URL
+
+- Check all five previews at 320, 360, 820 and 1440 CSS pixels. Verify wrapping, keyboard focus and reduced motion.
+- Play a configured recording. Resize the sidebar, toggle theater and open notes. Confirm playback continues and the iframe stays mounted.
+- Bookmark with B, insert a timestamp, seek from a bookmark, reload and resume. Confirm clearing bookmarks preserves notes. Check blocked browser storage.
+- Block the YouTube API script. Verify the direct link and chapter reload fallback.
+- With automatic mode enabled, publish a matching status file and verify a visible waiting room changes after deployment. Reset to auto. Verify mismatched IDs are ignored.

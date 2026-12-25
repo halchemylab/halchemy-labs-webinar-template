@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root,'index.html'),'utf8');
 const source = fs.readFileSync(path.join(root,'app.js'),'utf8');
-function boot({state='auto', now='2027-01-01T18:00:00Z', edit=()=>{}, storage=new Map(), blocked=false}={}) {
+function boot({remote, state='auto', now='2027-01-01T18:00:00Z', edit=()=>{}, storage=new Map(), blocked=false}={}) {
   const ids = new Map(), all = new Set(), downloads=[], clipboard=[], blobs=[], timers=[];
   class Element {
     constructor(tag='div', attrs={}) {this.tagName=tag;this.attrs={...attrs};this.dataset={};this.listeners={};this.children=[];this.value='';this.textContent='';this.hidden=false;this._html='';this.classList={add:()=>{},remove:()=>{},toggle:()=>{}};Object.entries(attrs).forEach(([k,v])=>{if(k.startsWith('data-'))this.dataset[k.slice(5)]=v;});if(attrs.id)ids.set(attrs.id,this);all.add(this);}
@@ -30,12 +30,34 @@ function boot({state='auto', now='2027-01-01T18:00:00Z', edit=()=>{}, storage=ne
   const localStorage={getItem:k=>{if(blocked)throw Error('blocked');return storage.get(k)||null;},setItem:(k,v)=>{if(blocked)throw Error('blocked');storage.set(k,String(v));},removeItem:k=>storage.delete(k)};
   class FakeURL extends URL{static createObjectURL(b){blobs.push(b);return 'blob:test';}static revokeObjectURL(){}}
   const context={window:{addEventListener(){}},document,Date:FakeDate,Intl,URL:FakeURL,URLSearchParams,TextEncoder,Blob,localStorage,navigator:{clipboard:{writeText:async t=>clipboard.push(t)}},location:{href:'https://example.org/repository/'},matchMedia:()=>({matches:false}),setTimeout:()=>0,clearTimeout(){},setInterval:fn=>timers.push(fn)};
+  if (remote) {
+    context.window.location = {protocol:'https:'};
+    context.fetch = async url => ({ok:url === 'status.json', json:async () => remote});
+  }
   vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(root,'config.js'),'utf8'),context);
   const config=context.window.EVENT_CONFIG;config.status.override=state;edit(config);vm.runInContext(source,context);
   return {ids,config,document,storage,clipboard,downloads,blobs,tick:time=>{clock=+new realDate(time);timers.forEach(fn=>fn());},$:id=>ids.get(id)};
 }
 let checks=0;function check(name,fn){return Promise.resolve().then(fn).then(()=>{checks++;console.log('PASS '+name);});}
 (async()=>{
+ await check('host updates require a matching event, valid state and automatic mode', async () => {
+   const eventId = boot().config.event.id;
+   const remote = {eventId, override:'live'};
+   const active = boot({remote});
+   const other = boot({remote:{...remote,eventId:'another-event'}});
+   const invalid = boot({remote:{...remote,override:'constructor'}});
+   const manual = boot({remote,state:'ended'});
+   const disabled = boot({remote,edit:c=>c.features.syncStatus=false});
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(active.document.body.dataset.state,'live');
+   assert.equal(manual.document.body.dataset.state,'ended');
+   for (const t of [other, invalid, disabled]) assert.equal(t.document.body.dataset.state,'upcoming');
+ });
+ await check('share copies the repository URL when native sharing is unavailable', async () => {
+   const t = boot();
+   await t.$('share').click();
+   assert.deepEqual(t.clipboard,['https://example.org/repository/']);
+ });
  await check('all five manual states and safe missing integrations',()=>{for(const state of ['upcoming','starting-soon','live','ended','on-demand']){const t=boot({state});assert.equal(t.document.body.dataset.state,state);assert(!t.$('stage').innerHTML.includes('href=""'));assert(!t.$('stage').innerHTML.includes('<iframe'));assert(t.$('bottom-actions').innerHTML.includes('disabled'));assert.equal(t.$('demo-controls').hidden,true);}});
  await check('schedule boundaries and broadcast confirmation',()=>{const t=boot();assert.equal(t.document.body.dataset.state,'upcoming');t.tick('2027-01-10T18:00:00Z');assert.equal(t.document.body.dataset.state,'starting-soon');t.config.status.broadcastConfirmed=true;t.tick('2027-01-10T18:00:01Z');assert.equal(t.document.body.dataset.state,'live');t.tick('2027-01-10T18:30:00Z');assert.equal(t.document.body.dataset.state,'ended');});
  await check('recording confirmation and availability gate',()=>{const t=boot({now:'2027-01-11T00:00:00Z',edit:c=>c.status.replayAvailableAt='2027-01-12T00:00:00Z'});assert.equal(t.document.body.dataset.state,'ended');t.config.status.recordingReady=true;t.tick('2027-01-11T01:00:00Z');assert.equal(t.document.body.dataset.state,'ended');t.tick('2027-01-12T00:00:00Z');assert.equal(t.document.body.dataset.state,'on-demand');});

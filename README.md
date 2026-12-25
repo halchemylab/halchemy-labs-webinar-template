@@ -1,6 +1,6 @@
 # Halchemy Events
 
-A reusable, buildless webinar website. One permanent URL serves registration, the waiting room, the live session, the event wrap-up, and the on-demand recording. Vanilla HTML, CSS, and JavaScript only. No backend, accounts, analytics, public chat, or dependencies.
+A reusable, buildless webinar website. One permanent URL serves registration, the waiting room, the live session, the event wrap-up, and the on-demand recording. Vanilla HTML, CSS, and JavaScript only. No backend, accounts, analytics, public chat, or build dependencies.
 
 ## Run locally
 
@@ -18,6 +18,8 @@ Visit `http://127.0.0.1:8080/`. Python is optional development tooling; it is no
 - `style.css`: responsive light/dark interface, system fonts, reduced-motion support.
 - `config.js`: all event content, branding, settings and integrations.
 - `app.js`: lifecycle, player, tabs, calendar, private notes and theme.
+- `experience.css` and `workspace.js` provide responsive viewing controls and replay tools.
+- `status.json` supplies optional host updates.
 - `assets/`: approved logos, speaker photos, QR images, PDFs and documents.
 - `tests/`: dependency-free logic/DOM checks; development only.
 
@@ -41,7 +43,19 @@ Use relative asset paths, such as `assets/henry-pai.jpg` or `assets/presentation
 4. Do not enable any public chat embed. This template embeds video only, using `youtube-nocookie.com` and preserving the presentation's 16:9 ratio with letterboxing as needed.
 5. A replay uses `youtubeReplayId` when supplied, otherwise the original live ID.
 
-There is no YouTube API or API key. The site does **not** detect actual broadcast or recording readiness. The host must verify these in YouTube and update configuration. Live pages are checked every second against the configuration already loaded in the browser. After publishing configuration changes, attendees must refresh to load them; there is no background polling service or push system.
+Replay loads the YouTube IFrame Player API from YouTube when a video is configured. No API key is required. The host verifies broadcast and recording readiness. If the API is blocked, the basic embed and direct link remain available.
+
+### Attendee controls
+
+Use S for the sidebar, N for notes, T for theater, F for fullscreen where supported, and Escape to restore the layout. Shortcuts work while the page has focus outside text fields and the embedded player. Use the slider above desktop tabs to adjust panel width. On phones the video sticks above the scrolling content in portrait mode.
+
+During replay, B creates a clickable bookmark. Insert time adds a plain timestamp to notes. Resume uses the last saved playback position. Progress and bookmarks are local to this browser, event and video. Clearing notes leaves bookmarks intact. The notes download contains text only.
+
+### Host updates on GitHub Pages
+
+Leave `status.override` at `auto` and set `status.json`’s `eventId` to the same value as `event.id`. While visible over HTTP(S), the page checks this file on load and roughly every 30 seconds when `features.syncStatus` is enabled. File previews skip polling. A manual override in config.js takes precedence.
+
+Publish `{"eventId":"halchemy-webinar-demo-2027","override":"live"}` with the actual event ID after verifying playback. Publish `ended` when finished. A live override continues past the scheduled end. Restore `auto` to return to the configured schedule. Deployments and caching can delay transitions. A failed check retains the previous setting. Only the state is synchronized. Publish video IDs before attendees arrive, since changes to config.js require a refresh.
 
 ### Slido, Vevox or another engagement service
 
@@ -73,9 +87,9 @@ With `auto`:
 
 For developer preview, temporarily set `features.demoMode: true`. A labeled state selector appears. Switch among all five states without changing scheduling. Select “Configured schedule” to return to the configured behavior. Preview does not persist or change the configuration. Query strings and browser storage cannot turn on developer controls. **Set `demoMode: false` before production**; it is false in the delivered configuration.
 
-Live has exactly three tabs: Participate, Speaker, Resources. Replay replaces Participate with Takeaways and removes live participation controls. Chapters are optional and seek by reloading the recording at the chosen timestamp; playback may require another click under browser autoplay rules. Overview includes the complete event description and agenda. All sidebar panels can scroll independently on desktop. Mobile and short screens use normal page scrolling.
+Live has exactly three tabs: Participate, Speaker, Resources. Replay replaces Participate with Takeaways and removes live participation controls. Chapters are optional and seek in place when the API is ready and otherwise reload the recording at the chosen timestamp; playback may require another click under browser autoplay rules. Overview includes the complete event description and agenda. All sidebar panels can scroll independently on desktop. Mobile and short screens use normal page scrolling.
 
-## Live-to-replay operating procedure
+## Schedule-only operation with status.json set to auto
 
 1. Before the event: configure all assets, URLs and schedule; test calendar exports, QR destination, notes, and video on the hosted URL.
 2. At the scheduled start: `auto` shows the waiting screen until you verify the stream, set `broadcastConfirmed: true`, commit/push configuration changes and refresh the page.
