@@ -78,5 +78,5 @@ window.EVENT_CONFIG = {
     { seconds: 1500, title: 'Audience Q&A' }
   ],
   // FEATURE TOGGLES — demoMode MUST remain false for production attendees.
-  features: { demoMode: false, notes: true, calendar: true, chapters: true, consultation: true }
+  features: { syncStatus: true, demoMode: false, notes: true, calendar: true, chapters: true, consultation: true }
 };

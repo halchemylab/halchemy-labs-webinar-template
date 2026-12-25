@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="experience.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="workspace.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to event</a>
@@ -21,17 +22,29 @@
   <main id="main" tabindex="-1">
     <div class="event-heading"><div><div class="eyebrow"><span id="event-status" class="status" role="status"></span><span id="event-meta"></span></div><h1 id="event-title"></h1><p id="event-subtitle"></p></div><div class="event-date"><strong id="date-label"></strong><span id="time-label"></span><span id="local-time"></span></div></div>
     <div id="demo-controls" class="demo-controls" hidden><label for="demo-state">Developer preview</label><select id="demo-state"><option value="auto">Configured schedule</option><option value="upcoming">Upcoming</option><option value="starting-soon">Starting soon</option><option value="live">Live</option><option value="ended">Event ended</option><option value="on-demand">On-demand</option></select><span>Preview only · Does not change configuration</span></div>
+    <nav id="tools" aria-label="Viewing controls">
+      <button class="tool" id="panel">Sidebar</button>
+      <button class="tool" id="write">Notes</button>
+      <button class="tool" id="wide">Theater</button>
+      <button class="tool" id="full">Fullscreen</button>
+      <button class="tool" id="mark" hidden>Bookmark</button>
+      <button class="tool" id="resume" hidden>Resume</button>
+      <button class="tool" id="help" aria-label="Keyboard shortcuts">?</button>
+      <output id="elapsed"></output>
+    </nav>
+    <dialog id="keys"><h2>Keyboard shortcuts</h2><p>S · Sidebar &nbsp; T · Theater &nbsp; F · Fullscreen</p><p>N · Notes &nbsp; B · Bookmark replay</p><p>Esc · Restore layout</p><form method="dialog"><button class="button">Close</button></form></dialog>
     <div class="event-layout">
       <div class="main-column">
         <section id="stage" class="stage" aria-label="Event presentation"></section>
         <section id="notes-panel" class="notes-panel" aria-labelledby="notes-title">
           <div class="panel-heading"><div><h2 id="notes-title">Your personal notes</h2><span class="local-label">PRIVATE TO THIS DEVICE</span></div><span id="notes-status" role="status">Ready to write</span></div>
+          <div id="moments" hidden><button class="tool" id="stamp">Insert time</button><button class="tool" id="erase">Clear bookmarks</button><span id="marks"></span></div>
           <label class="sr-only" for="notes">Personal webinar notes</label><textarea id="notes" placeholder="An idea worth keeping? Write it here…" spellcheck="true"></textarea>
           <div class="notes-footer"><span id="notes-privacy">Saved in this browser on your device. Never sent anywhere.</span><div><button id="notes-copy" class="text-button">Copy</button><button id="notes-download" class="text-button">Download .txt</button><button id="notes-clear" class="text-button">Clear</button></div></div>
         </section>
         <section id="session-summary" class="session-summary" hidden></section>
       </div>
-      <aside class="sidebar" aria-label="Event information"><div id="tabs" class="tabs" role="tablist" aria-label="Event information"></div><div id="tab-content" class="tab-content" role="tabpanel" tabindex="0"></div><div class="sidebar-footer"><span class="small-mark" aria-hidden="true">h·</span><span id="sidebar-footer-text">Thoughtfully connected.</span></div></aside>
+      <aside class="sidebar" id="side" aria-label="Event information"><input type="range" id="width" min="300" max="510" value="350" aria-label="Sidebar width"><div id="tabs" class="tabs" role="tablist" aria-label="Event information"></div><div id="tab-content" class="tab-content" role="tabpanel" tabindex="0"></div><div class="sidebar-footer"><span class="small-mark" aria-hidden="true">h·</span><span id="sidebar-footer-text">Thoughtfully connected.</span></div></aside>
     </div>
     <div class="action-bar"><div><span class="resource-icon" aria-hidden="true">↓</span><div><strong>Keep the conversation going.</strong><span id="action-caption">Take the ideas with you.</span></div></div><div id="bottom-actions" class="bottom-actions"></div></div>
   </main>

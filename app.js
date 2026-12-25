@@ -52,7 +52,7 @@
   function renderVideo(seconds = 0) {
     const id = videoId(); if (!id) return false;
     $('stage').classList.add('has-video');
-    $('stage').innerHTML = `<div class="video-frame"><iframe title="${esc(currentState === 'live' ? 'Live webinar' : 'Webinar recording')}" src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&start=${Math.max(0, Math.floor(seconds))}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="video-fallback" href="https://www.youtube.com/watch?v=${id}&t=${Math.max(0,Math.floor(seconds))}s" target="_blank" rel="noopener noreferrer">Playback trouble? Watch on YouTube</a>`;
+    $('stage').innerHTML = `<div class="video-frame"><iframe title="${esc(currentState === 'live' ? 'Live webinar' : 'Webinar recording')}" src="https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&rel=0&playsinline=1&start=${Math.max(0, Math.floor(seconds))}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="video-fallback" href="https://www.youtube.com/watch?v=${id}&t=${Math.max(0,Math.floor(seconds))}s" target="_blank" rel="noopener noreferrer">Playback trouble? Watch on YouTube</a>`;
     return true;
   }
   function renderStage() {
@@ -104,7 +104,7 @@
     const content = $('tab-content'); content.setAttribute('aria-labelledby','tab-'+id);
     content.innerHTML = ({participate:engagementHtml,speaker:speakerHtml,resources:resourceHtml,about:aboutHtml,takeaways:takeawaysHtml}[id])();
     content.scrollTop=0;
-    content.querySelectorAll('.chapter').forEach(btn=>btn.addEventListener('click',()=>{renderVideo(Number(btn.dataset.seconds));showToast('Recording moved to '+btn.innerText.replace(/\s+/g,' '));}));
+    content.querySelectorAll('.chapter').forEach(btn=>btn.addEventListener('click',()=>{if (!window.seekReplay?.(Number(btn.dataset.seconds))) renderVideo(Number(btn.dataset.seconds));showToast('Recording moved to '+btn.innerText.replace(/\s+/g,' '));}));
     guardImages(content); if(focus) $('tab-'+id).focus();
   }
   function guardImages(root) { root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{const p=document.createElement('span');p.className='qr-placeholder';p.textContent='Image unavailable — please use the details below.';img.replaceWith(p);},{once:true})); }
@@ -173,5 +173,24 @@
   $('notes-clear').addEventListener('click',()=>{$('clear-dialog').returnValue='cancel';$('clear-dialog').showModal();});
   $('clear-dialog').addEventListener('close',()=>{if($('clear-dialog').returnValue==='clear'){$('notes').value='';try{localStorage.removeItem(storageKey);$('notes-status').textContent='Notes cleared';}catch{$('notes-status').textContent='Storage unavailable';}showToast('Notes cleared.');}});
   window.addEventListener('beforeunload',e=>{if(!canStore&&$('notes').value){e.preventDefault();e.returnValue='';}});
+  if (c.status.override === 'auto' && c.features.syncStatus && window.location?.protocol.startsWith('http')) {
+    const poll = async () => {
+      if (document.hidden) return setTimeout(poll, 30000);
+      try {
+        const response = await fetch('status.json', {cache:'no-store'});
+        if (!response.ok) throw new Error('Status unavailable');
+        const update = await response.json();
+        if (update.eventId === c.event.id && (typeof update.override === 'string' && Object.hasOwn(states, update.override) || update.override === 'auto')) {
+          c.status.override = update.override;
+          render();
+        }
+      } catch {
+        if (currentState === 'starting-soon') showToast('Checking for host updates again shortly');
+      } finally {
+        setTimeout(poll, 30000);
+      }
+    };
+    poll();
+  }
   render();setInterval(()=>{render();updateCountdown();},1000);
 })();

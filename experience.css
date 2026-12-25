@@ -34,3 +34,46 @@ button:active, .button:active { transform: scale(.98); }
   .tool { padding: 0 10px; }
   .header-actions { gap: 6px; }
 }
+#tools, #moments { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+#elapsed { margin-left:auto; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+#width { width:80px; margin:10px auto 0; accent-color:var(--accent); }
+#moments { max-height:90px; overflow:auto; flex-shrink:0; }
+#marks { display:flex; flex-wrap:wrap; }
+#notes-panel { flex:auto; min-height:210px; }
+#notes-panel:has(#moments:not([hidden])) { min-height:285px; }
+#stage:fullscreen { width:100vw; height:100dvh; background:black; border-radius:0; }
+.theater .session-summary, .theater .action-bar { display:none; }
+.theater #stage { flex:auto; height:80dvh; }
+.event-layout:has(#side[hidden]) { grid-template-columns:minmax(0,1fr); }
+@media(min-width:1100px) {
+  .event-layout { grid-template-columns:minmax(0,1fr) var(--rail,350px); transition:grid-template-columns .28s ease; }
+  .event-layout:has(#notes-panel:not([hidden])) { min-height:830px; }
+  .theater .event-layout { height:auto; min-height:0; }
+}
+@media(max-width:1099px) {
+  #width { display:none; }
+  #stage.has-video { width:100%; aspect-ratio:16/9; min-height:0; }
+}
+@media(max-width:760px) {
+  #tools { gap:5px; }
+  #tools .tool { font-size:12px; }
+  .event-layout:has(.has-video) .main-column { display:contents; }
+  #stage.has-video { position:sticky; top:0; z-index:3; }
+  #side, #notes { scroll-margin-top:56vw; }
+  .theater #stage.has-video { height:auto; }
+  #notes-panel { flex:none; }
+  .brand { min-width:0; }
+  .header-actions { flex-shrink:0; }
+}
+@media(max-height:520px) { #stage.has-video { position:relative; } }
+@media print {
+  body > :not(main), main > :not(.event-layout,.event-heading), #side, #stage, #moments, .notes-footer, #session-summary { display:none!important; }
+  .event-layout { display:block; height:auto; }
+}
+@media(max-width:420px) {
+  #share { font-size:11px; padding:0 6px; }
+  .header-actions { gap:4px; }
+  .brand { gap:7px; }
+  .brand strong { font-size:14px; }
+  .countdown { justify-content:space-between; gap:5px; }
+}
