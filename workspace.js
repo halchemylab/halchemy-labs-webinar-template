@@ -49,7 +49,7 @@
   $('help').onclick = () => $('keys').showModal();
   const shortcuts = {n:'write', t:'wide', s:'panel', f:'full', b:'mark', '?':'help'};
   document.addEventListener('keydown', e => {
-    if (e.repeat || e.metaKey || e.altKey || e.ctrlKey || document.querySelector('dialog[open]') ||
+    if (body.dataset.state === 'upcoming' || e.repeat || e.metaKey || e.altKey || e.ctrlKey || document.querySelector('dialog[open]') ||
         e.target.matches('input,textarea,select,[contenteditable]')) return;
     if (e.key === 'Escape') {
       theater = false;

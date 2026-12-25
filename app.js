@@ -60,8 +60,8 @@
     if (['live','on-demand'].includes(currentState) && renderVideo()) return;
     let heading, description, body = '', tag = '';
     if (currentState === 'upcoming') {
-      heading = 'Join ' + c.speaker.name; description = c.speaker.title;
-      body = `<div id="countdown" class="countdown" aria-label="Time until the webinar"><div><strong id="cd-days">00</strong><small>Days</small></div><div><strong id="cd-hours">00</strong><small>Hours</small></div><div><strong id="cd-minutes">00</strong><small>Minutes</small></div><div><strong id="cd-seconds">00</strong><small>Seconds</small></div></div><div class="stage-actions">${action('Register · '+c.event.price, c.integrations.registrationUrl)}</div>${!safeUrl(c.integrations.registrationUrl) ? '<p class="availability">Registration link will be added here.</p>' : ''}${calendarHtml()}`;
+      heading = c.speaker.name; description = c.speaker.title;
+      body = `<div id="countdown" class="countdown" aria-label="Time until the webinar"><div><strong id="cd-days">00</strong><small>Days</small></div><div><strong id="cd-hours">00</strong><small>Hours</small></div><div><strong id="cd-minutes">00</strong><small>Minutes</small></div><div><strong id="cd-seconds">00</strong><small>Seconds</small></div></div><div class="stage-actions">${action('Register · '+c.event.price, c.integrations.registrationUrl)}</div>${!safeUrl(c.integrations.registrationUrl) ? '<p class="availability">Registration opens soon. Save the date below.</p>' : ''}${calendarHtml()}`;
     } else if (currentState === 'starting-soon') {
       heading = 'You’re in the right place.'; description = 'The webinar will begin shortly. Settle in, explore the agenda, and get ready to join the conversation.';
       body = '<p class="availability">Waiting for the host to confirm the broadcast. This page updates automatically.</p>';
@@ -74,7 +74,7 @@
       description = currentState === 'live' ? 'The host has marked this session live. The YouTube video connection has not been configured yet.' : 'The event is available on-demand. The recording video connection has not been configured yet.';
       body = '<p class="availability">A YouTube player will appear here when a valid video ID is supplied.</p>';
     }
-    $('stage').innerHTML = `<div class="stage-content"><div class="stage-kicker">${esc(c.company.product)} / ${esc(c.event.price)} webinar</div>${tag}<h2>${esc(heading)}</h2><p class="stage-description">${esc(description)}</p>${body}</div>`;
+    $('stage').innerHTML = `<div class="stage-content"><div class="stage-kicker">${currentState === 'upcoming' ? 'Your host' : esc(c.company.product)}</div>${tag}<h2>${esc(heading)}</h2><p class="stage-description">${esc(description)}</p>${body}</div>`;
     $('download-ics')?.addEventListener('click', calendarDownload);
     updateCountdown();
   }
@@ -95,7 +95,7 @@
     const e = c.integrations.engagement, qr = safeUrl(e.qrImage,true);
     return `<h2>Be part of the conversation.</h2><p>Ask a question. Share a perspective. Help shape what comes next.</p><div class="qr-box">${qr?`<img src="${esc(qr)}" alt="Scan to open ${esc(e.name)} participation">`:'<div class="qr-placeholder"><span class="qr-glyph" aria-hidden="true">▦</span>Event QR code<br>will appear here</div>'}</div><div class="event-code">${esc(e.name)} event code: <strong>${esc(e.code || 'Pending')}</strong></div>${action('Open '+e.name,e.url,{extra:'style="width:100%"'})}<ol class="instruction-list"><li>Scan the QR code or open ${esc(e.name)} in a new tab.</li><li>Answer live polls and share your perspective.</li><li>Submit questions for the speaker’s Q&amp;A.</li></ol><p class="info-note">Participation takes place on ${esc(e.name)}. Keep this page open to continue watching.</p>`;
   }
-  function aboutHtml() { return `<h2>A new way to webinar.</h2>${c.event.description.map(p=>`<p>${esc(p)}</p>`).join('')}<h3>The session, at a glance</h3><p>${esc(duration ?? '—')} minutes · ${esc(c.event.language)} · ${esc(c.event.price)}</p><h3>Agenda</h3><ol class="agenda">${c.agenda.map(a=>`<li><time>${esc(a.time)}</time>${esc(a.title)}</li>`).join('')}</ol>`; }
+  function aboutHtml() { return `<h2>About this session</h2>${c.event.description.map(p=>`<p>${esc(p)}</p>`).join('')}<h3>Session details</h3><p>${esc(duration ?? '—')} minutes · ${esc(c.event.language)} · ${esc(c.event.price)}</p><h3>Agenda</h3><ol class="agenda">${c.agenda.map(a=>`<li><time>${esc(a.time)}</time>${esc(a.title)}</li>`).join('')}</ol>`; }
   function takeawaysHtml() { return `<h2>Ideas to take forward.</h2><p>Revisit the session and put these insights to work.</p><ul class="takeaways">${c.takeaways.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${c.features.chapters && c.chapters.length ? `<h3>Jump to a chapter</h3>${c.chapters.map(ch=>`<button class="chapter" data-seconds="${Math.max(0,Math.floor(Number(ch.seconds)||0))}" ${videoId()?'':'disabled title="Recording connection pending"'}><time>${Math.floor(ch.seconds/60)}:${String(ch.seconds%60).padStart(2,'0')}</time><span>${esc(ch.title)}</span></button>`).join('')}`:''}`; }
   function tabsForState() { return currentState==='live' ? [['participate','Participate'],['speaker','Speaker'],['resources','Resources']] : currentState==='on-demand' ? [['takeaways','Takeaways'],['speaker','Speaker'],['resources','Resources']] : [['about','Overview'],['speaker','Speaker'],['resources','Resources']]; }
   function renderTab(id, focus = false) {

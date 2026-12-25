@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+ <defs>
+  <linearGradient id="ice" x2=".85" y2=".45">
+   <stop stop-color="#bceaff" stop-opacity="0"/><stop offset=".36" stop-color="#67aaff" stop-opacity=".4"/><stop offset=".58" stop-color="#2242ca" stop-opacity=".88"/><stop offset=".84" stop-color="#80ebff"/><stop offset="1" stop-color="#d7eaff" stop-opacity=".16"/>
+  </linearGradient>
+  <linearGradient id="edge" x2=".24" y2="1">
+   <stop stop-color="white"/><stop offset=".25" stop-color="#93ecff"/><stop offset=".5" stop-color="#4057f4"/><stop offset=".84" stop-color="#c2eaff"/><stop offset="1" stop-color="white"/>
+  </linearGradient>
+  <path id="arc" d="M-150 785 C420 1120 760 485 925 243 S1350 -95 1730 170 C1300 5 1200 335 1000 565 S390 1100 -150 785Z"/>
+  <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="42"/></filter>
+ </defs>
+ <g fill="url(#ice)" stroke="url(#edge)">
+  <use href="#arc" filter="url(#blur)" transform="translate(0 60)"/>
+  <use href="#arc" transform="rotate(-13 950 510)" opacity=".68"/>
+  <use href="#arc" stroke-width="3"/>
+  <use href="#arc" transform="rotate(12 950 510)" opacity=".72"/>
+  <use href="#arc" transform="rotate(24 950 510)" opacity=".45"/>
+ </g>
+</svg>
